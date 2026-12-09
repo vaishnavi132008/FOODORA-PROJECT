@@ -35,11 +35,10 @@ function createChatbotUI() {
       <button onclick="sendQuick('Best Seller')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">Best Seller</button>
       <button onclick="sendQuick('Veg')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">Veg</button>
       <button onclick="sendQuick('Offers')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">Offers</button>
-      <button onclick="sendQuick('30+20')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">30+20</button>
-    </div>
+      
     <div id="chatBody" style="flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:#f9f9f9;"></div>
     <div style="display:flex;padding:8px;gap:5px;border-top:1px solid #eee;">
-      <input id="chatInput" placeholder="Type... 30+20 try pannu!" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:20px;outline:none;">
+      <input id="chatInput" placeholder="Type... " style="flex:1;padding:8px;border:1px solid #ddd;border-radius:20px;outline:none;">
       <button onclick="sendMessage()" style="background:#ff6b35;color:white;border:none;padding:8px 15px;border-radius:20px;cursor:pointer;">Send</button>
     </div>
   `;
