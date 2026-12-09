@@ -1,6 +1,5 @@
-// FOODORA AI Assistant - with Maths + Memory
+// FOODORA AI Assistant - Auto Create Button + Maths + Memory
 let lastResult = null;
-let lastItemPrice = null;
 
 const menu = {
   "chicken biriyani": 279,
@@ -14,8 +13,51 @@ const menu = {
   "paneer butter masala": 219
 };
 
+function createChatbotUI() {
+  if (document.getElementById('chatBtn')) return;
+  // Button
+  const btn = document.createElement('button');
+  btn.id = 'chatBtn';
+  btn.innerHTML = '💬';
+  btn.onclick = toggleChat;
+  btn.style.cssText = 'position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;background:#ff6b35;color:white;font-size:28px;border:none;cursor:pointer;z-index:9999;box-shadow:0 4px 15px rgba(0,0,0,0.3);';
+  document.body.appendChild(btn);
+
+  // Window
+  const win = document.createElement('div');
+  win.id = 'chatWindow';
+  win.style.cssText = 'display:none;position:fixed;bottom:90px;right:20px;width:320px;max-width:90vw;height:450px;background:white;border-radius:15px;flex-direction:column;overflow:hidden;z-index:9999;box-shadow:0 5px 25px rgba(0,0,0,0.3);';
+  win.innerHTML = `
+    <div style="background:#ff6b35;color:white;padding:12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
+      <span>🍴 FOODORA Assistant</span><span onclick="toggleChat()" style="cursor:pointer;">✖</span>
+    </div>
+    <div style="padding:8px;display:flex;gap:5px;flex-wrap:wrap;background:#fff5f0;">
+      <button onclick="sendQuick('Best Seller')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">Best Seller</button>
+      <button onclick="sendQuick('Veg')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">Veg</button>
+      <button onclick="sendQuick('Offers')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">Offers</button>
+      <button onclick="sendQuick('30+20')" style="padding:5px 10px;border-radius:15px;border:1px solid #ff6b35;background:white;cursor:pointer;">30+20</button>
+    </div>
+    <div id="chatBody" style="flex:1;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:#f9f9f9;"></div>
+    <div style="display:flex;padding:8px;gap:5px;border-top:1px solid #eee;">
+      <input id="chatInput" placeholder="Type... 30+20 try pannu!" style="flex:1;padding:8px;border:1px solid #ddd;border-radius:20px;outline:none;">
+      <button onclick="sendMessage()" style="background:#ff6b35;color:white;border:none;padding:8px 15px;border-radius:20px;cursor:pointer;">Send</button>
+    </div>
+  `;
+  document.body.appendChild(win);
+
+  // CSS for messages
+  const style = document.createElement('style');
+  style.innerHTML = `.msg{padding:8px 12px;border-radius:12px;max-width:85%;font-size:14px;line-height:1.4}.msg.user{background:#ff6b35;color:white;align-self:flex-end}.msg.bot{background:white;border:1px solid #eee;align-self:flex-start}`;
+  document.head.appendChild(style);
+
+  const input = document.getElementById('chatInput');
+  input.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+  addMessage(`Hi da! 👋 Naan FOODORA Assistant!<br>Try pannu: <b>30+20</b>`, 'bot');
+}
+
 function addMessage(text, sender) {
   const chatBody = document.getElementById('chatBody');
+  if (!chatBody) return;
   const div = document.createElement('div');
   div.className = 'msg ' + sender;
   div.innerHTML = text;
@@ -24,8 +66,9 @@ function addMessage(text, sender) {
 }
 
 function toggleChat() {
-  const chatWindow = document.getElementById('chatWindow');
-  chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+  const w = document.getElementById('chatWindow');
+  if (!w) return;
+  w.style.display = w.style.display === 'flex' ? 'none' : 'flex';
 }
 
 function sendQuick(text) {
@@ -39,111 +82,65 @@ function sendMessage() {
   if (!text) return;
   addMessage(text, 'user');
   input.value = '';
-  setTimeout(() => {
-    const reply = getBotReply(text);
-    addMessage(reply, 'bot');
-  }, 500);
+  setTimeout(() => { addMessage(getBotReply(text), 'bot'); }, 400);
 }
 
 function getBotReply(msg) {
   const lower = msg.toLowerCase().trim();
   const clean = lower.replace(/[₹,]/g, '').replace(/rs\.?/g, '');
 
-  // 1. MATHS - Direct like 30+20, 30 + 20, 50*2
-  let mathMatch = clean.match(/(\d+)\s*([\+\-\*\/x])\s*(\d+)/);
-  if (mathMatch) {
-    let a = parseFloat(mathMatch[1]);
-    let b = parseFloat(mathMatch[3]);
-    let op = mathMatch[2];
-    let result = 0;
-    if (op === '+') result = a + b;
-    if (op === '-') result = a - b;
-    if (op === '*' || op === 'x') result = a * b;
-    if (op === '/') result = a / b;
-    lastResult = result;
-    return `✅ ${a} ${op} ${b} = <b>${result}</b><br>Enna? Vera ethavathu add / subtract pannanuma?`;
+  let m = clean.match(/(\d+)\s*([\+\-\*\/x])\s*(\d+)/);
+  if (m) {
+    let a = parseFloat(m[1]), b = parseFloat(m[3]), op = m[2], r = 0;
+    if (op === '+') r = a + b;
+    if (op === '-') r = a - b;
+    if (op === '*' || op === 'x') r = a * b;
+    if (op === '/') r = a / b;
+    lastResult = r;
+    return `✅ ${a} ${op} ${b} = <b>${r}</b><br>Ippo <b>add 20</b> nu sollu paakalam!`;
   }
 
-  // 2. MEMORY MATHS - "add 20", "plus 10", "add 20 to it", "20 add pannu"
-  let addMatch = clean.match(/(?:add|plus|koodu|\+)\s*(\d+)/) || clean.match(/(\d+)\s*(?:add|plus|koodu)/);
-  if (addMatch && lastResult !== null) {
-    let val = parseFloat(addMatch[1]);
-    let result = lastResult + val;
-    let old = lastResult;
-    lastResult = result;
-    return `✅ ${old} + ${val} = <b>${result}</b><br>Nyabagam irukku la! Vera enna pannanum?`;
+  let addM = clean.match(/(?:add|plus|koodu|\+)\s*(\d+)/) || clean.match(/(\d+)\s*(?:add|plus|koodu)/);
+  if (addM && lastResult !== null) {
+    let v = parseFloat(addM[1]), old = lastResult, r = old + v;
+    lastResult = r;
+    return `✅ ${old} + ${v} = <b>${r}</b><br>Nyabagam irukku la! 😎`;
   }
-
-  // 3. MEMORY - "subtract 10", "minus 5"
-  let subMatch = clean.match(/(?:subtract|minus|kurai|reduce|-)\s*(\d+)/);
-  if (subMatch && lastResult !== null) {
-    let val = parseFloat(subMatch[1]);
-    let result = lastResult - val;
-    let old = lastResult;
-    lastResult = result;
-    return `✅ ${old} - ${val} = <b>${result}</b>`;
+  let subM = clean.match(/(?:subtract|minus|kurai|-)\s*(\d+)/);
+  if (subM && lastResult !== null) {
+    let v = parseFloat(subM[1]), old = lastResult, r = old - v;
+    lastResult = r;
+    return `✅ ${old} - ${v} = <b>${r}</b>`;
   }
-
-  // 4. MEMORY - "multiply 2", "multiply by 3"
-  let mulMatch = clean.match(/(?:multiply|perukku|\*|x)\s*(?:by\s*)?(\d+)/);
-  if (mulMatch && lastResult !== null) {
-    let val = parseFloat(mulMatch[1]);
-    let result = lastResult * val;
-    let old = lastResult;
-    lastResult = result;
-    return `✅ ${old} × ${val} = <b>${result}</b>`;
+  let mulM = clean.match(/(?:multiply|perukku)\s*(?:by\s*)?(\d+)/);
+  if (mulM && lastResult !== null) {
+    let v = parseFloat(mulM[1]), old = lastResult, r = old * v;
+    lastResult = r;
+    return `✅ ${old} × ${v} = <b>${r}</b>`;
   }
-
-  // 5. MEMORY - "divide by 2"
-  let divMatch = clean.match(/(?:divide|vagu)\s*(?:by\s*)?(\d+)/);
-  if (divMatch && lastResult !== null) {
-    let val = parseFloat(divMatch[1]);
-    let result = lastResult / val;
-    let old = lastResult;
-    lastResult = result;
-    return `✅ ${old} ÷ ${val} = <b>${result}</b>`;
+  let divM = clean.match(/(?:divide|vagu)\s*(?:by\s*)?(\d+)/);
+  if (divM && lastResult !== null) {
+    let v = parseFloat(divM[1]), old = lastResult, r = old / v;
+    lastResult = r;
+    return `✅ ${old} ÷ ${v} = <b>${r}</b>`;
   }
-
-  // 6. If user says "add 20" but no lastResult
   if (clean.includes('add') || clean.includes('plus')) {
-    return `Ethukku add pannanum da? Muthalla oru kanakku sollu, example: <b>30+20</b> nu type pannu, approm <b>add 20</b> nu sollu, naan nyabagam vechu pannuren!`;
+    return `Ethukku add pannanum da? Muthalla <b>30+20</b> nu type pannu, approm <b>add 20</b> nu sollu!`;
   }
 
-  // 7. FOOD MENU - Old features
   if (lower.includes('best') || lower.includes('seller') || lower.includes('popular')) {
-    return `🔥 <b>Best Sellers:</b><br>1. Chicken Biriyani - ₹279<br>2. Butter Chicken - ₹249<br>3. Choco Lava Cake - ₹129<br><br>Ethu venum? Vilaya kooti kaatava? Example: <b>2 Biriyani + Cake</b>`;
+    return `🔥 <b>Best Sellers:</b><br>1. Chicken Biriyani - ₹279<br>2. Butter Chicken - ₹249<br>3. Choco Lava Cake - ₹129`;
   }
-  if (lower.includes('veg')) {
-    return `🥦 <b>Veg Items:</b><br>• Veg Biriyani - ₹199<br>• Veg Fried Rice - ₹149<br>• Paneer Butter Masala - ₹219<br>• Paneer Tikka - ₹199`;
+  if (lower.includes('veg')) return `🥦 <b>Veg:</b><br>• Veg Biriyani - ₹199<br>• Veg Fried Rice - ₹149<br>• Paneer Tikka - ₹199`;
+  if (lower.includes('offer') || lower.includes('discount')) return `🎉 <b>Offers:</b><br>• FLAT50 - 50% OFF<br>• BUY1GET1 on Burgers<br>• Free Delivery above ₹499`;
+  if (lower.includes('budget') || lower.includes('cheap')) return `💰 <b>Under ₹150:</b><br>• Choco Lava Cake - ₹129<br>• Chicken Burger - ₹149<br>• Veg Fried Rice - ₹149`;
+  if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey')) return `Hi da! 👋 <b>30+20</b> nu try pannu!`;
+  if (lower.includes('price') || lower.includes('vilai')) {
+    for (let item in menu) { if (lower.includes(item)) return `🍽️ <b>${item}</b> - ₹${menu[item]}`; }
+    return `Enna item price venum? Example: <b>Chicken Biriyani price</b>`;
   }
-  if (lower.includes('offer') || lower.includes('discount')) {
-    return `🎉 <b>Offers:</b><br>• FLAT50 - 50% OFF<br>• BUY1GET1 on Burgers<br>• Free Delivery above ₹499`;
-  }
-  if (lower.includes('budget') || lower.includes('cheap') || lower.includes('low')) {
-    return `💰 <b>Under ₹150:</b><br>• Choco Lava Cake - ₹129<br>• Chicken Burger - ₹149<br>• Veg Fried Rice - ₹149`;
-  }
-  if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey')) {
-    return `Hi da! 👋 Naan FOODORA Assistant! Enkitta food kekalam, kanakku kooda kekalam! <b>30+20</b> nu try pannu paakalam!`;
-  }
-  if (lower.includes('price') || lower.includes('rate') || lower.includes('cost') || lower.includes('vilai')) {
-    for (let item in menu) {
-      if (lower.includes(item)) {
-        lastItemPrice = menu[item];
-        return `🍽️ <b>${item}</b> - ₹${menu[item]}<br>Ethana venum? <b>2 + ${menu[item]}</b> nu kekalam!`;
-      }
-    }
-    return `Enna item oda price venum da? Example: <b>Chicken Biriyani price</b>`;
-  }
-
-  return `Puriyala da 😅<br>Try pannu:<br>• <b>30+20</b> - Maths<br>• <b>Best Seller</b> - Food<br>• <b>Offers</b> - Discount`;
+  return `Puriyala da 😅 Try pannu:<br>• <b>30+20</b><br>• <b>Best Seller</b><br>• <b>Offers</b>`;
 }
 
-// Enter key
-document.addEventListener('DOMContentLoaded', () => {
-  const input = document.getElementById('chatInput');
-  if (input) {
-    input.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendMessage();
-    });
-  }
-});
+document.addEventListener('DOMContentLoaded', createChatbotUI);
+if (document.readyState !== 'loading') createChatbotUI();
